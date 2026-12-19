@@ -40,10 +40,32 @@ filter beats its own sensor.
 - `vtol_estimation` — ESKF state estimation
 
 ## Run it
+Requirements: Ubuntu 22.04, ROS 2 Humble, Gazebo Classic 11 with `gazebo_ros`, `gazebo_ros2_control`, `ros2_controllers` and `xacro`; `libeigen3-dev`; `pip3 install casadi numpy`.
 
+```bash
+# build
+cd ~/vtol_ws            # workspace containing this repo's src/
+source /opt/ros/humble/setup.bash
+colcon build
+source install/setup.bash
 
+# terminal 1: Gazebo, spawn the VTOL, start the rotor controllers
+ros2 launch vtol_simulation gazebo.launch.py
 
-Dependencies: `libeigen3-dev`, `pip3 install casadi numpy`
+# terminal 2: aerodynamics (thrust, drag, wing lift, pusher)
+ros2 run vtol_control aerodynamics_node
+
+# terminal 3: state estimation
+ros2 run vtol_estimation eskf_node
+
+# terminal 4: mission state machine and flight control
+ros2 run vtol_control hover_pid_node
+
+# terminal 5 (optional): MPC position controller (not installed by CMake, run it directly)
+python3 src/vtol_control/scripts/mpc_node.py
+```
+
+To view the model only: `ros2 launch vtol_description display.launch.py`.
 
 ## Test results (from flight telemetry)
 
@@ -54,6 +76,8 @@ Dependencies: `libeigen3-dev`, `pip3 install casadi numpy`
   damping held vz within ±0.3 m/s (v10.2)
 - ESKF: 0.15–0.30 m position error vs 0.5 m raw GPS
 
+All results are from Gazebo simulation; the IMU and GPS noise are simulated inside `eskf_node`.
+
 ## Roadmap (future work)
 
 - Full hover ↔ cruise transition automation (stability work in progress —
@@ -61,3 +85,6 @@ Dependencies: `libeigen3-dev`, `pip3 install casadi numpy`
 - Vision-based precision landing (camera + OpenCV)
 - Control surfaces + energy consumption logging
 - Docker image, unit tests (gtest), CI pipeline
+
+## License
+MIT. See [LICENSE](LICENSE).
