@@ -52,3 +52,5 @@ CATKIN_IGNORE
 build/
 install/
 log/
+__pycache__/
+*:Zone.Identifier

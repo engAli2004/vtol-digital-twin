@@ -20,13 +20,13 @@ def generate_launch_description():
         parameters=[{'robot_description': robot_desc}]
     )
 
-    # 1. Boot Gazebo PAUSED (Time is frozen at 0.00s)
+    # 1. Start Gazebo with the ROS init and factory plugins
     gazebo = ExecuteProcess(
         cmd=['gazebo', '--verbose', '-s', 'libgazebo_ros_init.so', '-s', 'libgazebo_ros_factory.so'],
         output='screen'
     )
 
-    # 2. Spawn the drone 1.0 meters in the air
+    # 2. Spawn the drone 10 m above the ground
     spawn_entity = Node(
         package='gazebo_ros', 
         executable='spawn_entity.py',
